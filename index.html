@@ -1,1 +1,71 @@
-github.com/p2psidrachain/P2P-SDA/new/main
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P SDA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:Cairo,sans-serif}
+body{margin:0;background:#06231c;color:#f4f1e8;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center}
+h2{color:#d4af5a}
+.card{background:#0d352b;border:1px solid #d4af5a44;border-radius:16px;padding:16px;margin:12px 0}
+button{background:#d4af5a;color:#06231c;border:0;border-radius:30px;padding:10px 22px;font-weight:700}
+input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #d4af5a66;background:#06231c;color:#f4f1e8}
+small{opacity:.7}
+</style>
+</head>
+<body>
+<header>
+  <h2>P2P SDA</h2>
+  <button id="wallet" onclick="connect()">ربط المحفظة</button>
+</header>
+<small>منصة مستقلة · نسخة تجريبية بلا أموال حقيقية</small>
+
+<div class="card">
+  <h3>بيع SDA</h3>
+  <input id="amount" type="number" placeholder="الكمية (10 على الأقل)">
+  <input id="price" type="number" placeholder="السعر بـ USDT">
+  <button onclick="sell()">عرض للبيع</button>
+</div>
+
+<h3>العروض المفتوحة</h3>
+<div id="list"></div>
+
+<script>
+let offers = [{amount:1000, price:0.0226}, {amount:500, price:0.0228}];
+
+function render(){
+  offers.sort((a,b) => a.price - b.price);
+  list.innerHTML = offers.map((o,i) => `
+    <div class="card">
+      <b>${o.amount} SDA</b> بسعر ${o.price} USDT<br>
+      <small>المجموع مع عمولة 5%: ${(o.amount*o.price*1.05).toFixed(4)} USDT</small><br><br>
+      <button onclick="buy(${i})">شراء</button>
+    </div>`).join('');
+}
+
+async function connect(){
+  if(!window.ethereum) return alert('افتح الصفحة من متصفح داخل المحفظة');
+  try{
+    const [a] = await ethereum.request({method:'eth_requestAccounts'});
+    document.getElementById('wallet').textContent = a.slice(0,6)+'…'+a.slice(-4);
+  }catch(e){ alert('لم يتم ربط المحفظة'); }
+}
+
+function sell(){
+  const a = Number(amount.value), p = Number(price.value);
+  if(a < 10 || p <= 0) return alert('تحقق من الكمية والسعر');
+  offers.push({amount:a, price:p});
+  render();
+}
+
+function buy(i){
+  const v = offers[i].amount * offers[i].price;
+  alert(`تجربة فقط\nللبائع: ${v.toFixed(4)} USDT\nالعمولة: ${(v*0.05).toFixed(4)} USDT`);
+}
+render();
+</script>
+</body>
+</html>
